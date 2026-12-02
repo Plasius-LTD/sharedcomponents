@@ -29,7 +29,10 @@
     "lint": "eslint .",
     "prepare": "npm run build",
     "pack:check": "node scripts/verify-public-package.cjs",
-    "prepublishOnly": "npm run build && npm run pack:check"
+    "prepublishOnly": "npm run build && npm run pack:check",
+    "test:release-policy": "node --test tests/tokenless-release-guards.tests.cjs tests/process-launcher.tests.cjs",
+    "posttest": "npm run test:release-policy",
+    "posttest:coverage": "npm run test:release-policy"
   },
   "author": "Plasius LTD <development@plasius.co.uk>",
   "license": "MIT",
