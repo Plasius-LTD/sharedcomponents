@@ -553,3 +553,7 @@ after merge; retain only approved main CI and main-only audit refs. See
 [ADR-0008](docs/adrs/adr-0008-trusted-push-ci-and-confirmed-release-merges.md)
 for trust boundaries and verification.
 <!-- END PLASIUS RELEASE INTEGRITY -->
+
+## Tokenless publication
+
+Releases use this repository’s main `cd.yml` workflow and protected production environment with npm Trusted Publishing. The publishing job pins the reviewed npm client, rechecks current main immediately before publication, and isolates empty npm configuration. See the [release guard design](docs/design/tokenless-release-guards.md).
