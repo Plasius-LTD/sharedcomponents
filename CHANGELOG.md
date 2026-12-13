@@ -8,6 +8,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+- Refresh supported npm dependencies; qualify semantic interaction markers in both compact and desktop workspaces, including disclosure controls and privacy assertions.
+
 - **Added**
   - (placeholder)
 
