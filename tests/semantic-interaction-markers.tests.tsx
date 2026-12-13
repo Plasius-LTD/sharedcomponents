@@ -58,6 +58,7 @@ describe("shared semantic interaction markers", () => {
     __resetSharedComponentsAnalyticsClientsForTests();
     resetAnalyticsMocks();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it.each(["pointer", "keyboard", "touch", "programmatic"] as const)(
@@ -209,7 +210,12 @@ describe("shared semantic interaction markers", () => {
     }
   });
 
-  it("marks built-in collection, status and workspace actions without marking host-owned content", async () => {
+  it.each([false, true])("marks built-in actions without observing host content (compact: %s)", async (compact) => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({
+      matches: compact, media: "(max-width: 1100px)", onchange: null,
+      addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(),
+      removeEventListener: vi.fn(), dispatchEvent: vi.fn(() => true),
+    })));
     const events: SemanticJourneyEventInput[] = [];
     const stop = await observe(events);
     const onRefresh = vi.fn();
@@ -236,10 +242,20 @@ describe("shared semantic interaction markers", () => {
       </SharedComponentsBrandingProvider>);
       await act(async () => fireEvent.click(screen.getByRole("button", { name: "Refresh rows" })));
       fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      if (compact) {
+        expect(screen.queryByRole("button", { name: "Select game" })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Games" }));
+      }
       fireEvent.click(screen.getByRole("button", { name: "Select game" }));
       fireEvent.click(screen.getByRole("button", { name: "Host action" }));
+      if (compact) {
+        expect(screen.queryByRole("textbox", { name: "Volume" })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Options" }));
+      }
       fireEvent.change(screen.getByRole("textbox", { name: "Volume" }), { target: { value: "new-" + canary } });
-      expect(events.map(({ name }) => name)).toEqual([activate, activate, navigation]);
+      expect(events.map(({ name }) => name)).toEqual(compact
+        ? [activate, activate, activate, navigation, activate]
+        : [activate, activate, navigation]);
       expect(onRefresh).toHaveBeenCalledOnce();
       expect(onRetry).toHaveBeenCalledOnce();
       expect(onSelect).toHaveBeenCalledOnce();
