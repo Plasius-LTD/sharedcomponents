@@ -16,7 +16,7 @@ describe("UserProfile", () => {
     const onLogin = vi.fn();
     render(<UserProfile onLogin={onLogin} providers={["google"]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open user menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "UP Open user menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign in with Google" }));
 
     expect(onLogin).toHaveBeenCalledWith("google");
@@ -33,13 +33,19 @@ describe("UserProfile", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Open user menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "AL Open user menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open user menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "AL Open user menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Logout" }));
 
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
     expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the action name alone when an avatar replaces the initials", () => {
+    render(<UserProfile user={{ firstName: "Ada", lastName: "Lovelace", avatarUrl: "/avatar.png" }} />);
+    expect(screen.getByRole("button", { name: "Open user menu" })).toBeTruthy();
+    expect(screen.queryByText("AL")).toBeNull();
   });
 
   it("names and relates the user menu and restores its opener on Escape", async () => {
@@ -47,7 +53,7 @@ describe("UserProfile", () => {
       <UserProfile onLogin={vi.fn()} providers={["google"]} />,
     );
 
-    const opener = screen.getByRole("button", { name: "Open user menu" });
+    const opener = screen.getByRole("button", { name: "UP Open user menu" });
     expect(opener.getAttribute("aria-haspopup")).toBe("menu");
     const controlledMenuId = opener.getAttribute("aria-controls");
     expect(controlledMenuId).toMatch(/^user-profile-menu-/);
@@ -87,7 +93,7 @@ describe("UserProfile", () => {
       </SharedComponentsBrandingProvider>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Open user menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "UP Open user menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Sign in with Google" }));
 
     expect(analyticsTrackSpy).toHaveBeenCalledWith(

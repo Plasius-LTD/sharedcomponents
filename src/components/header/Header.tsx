@@ -1,6 +1,7 @@
 import { useInteractionMarkers } from "../../analytics/interaction-markers.js";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -72,6 +73,7 @@ export function Header({
   const primaryNavigationLabel = translate(
     sharedComponentTranslationKeys.header.primaryNavigation
   );
+  const brandId = useId();
   const homeLabel = translate(sharedComponentTranslationKeys.header.home);
   const toggleMenuLabel = translate(sharedComponentTranslationKeys.header.toggleMenu);
 
@@ -160,7 +162,8 @@ export function Header({
           href={homeHref}
           {...markers?.navigation}
           className={styles.brandLink}
-          aria-label={homeLabel}
+          id={brandId}
+          aria-labelledby={`${brandId} ${brandId}-home`}
           onClick={() =>
             trackInteraction("brand_click", {
               label: homeLabel,
@@ -173,6 +176,7 @@ export function Header({
             <span className={styles.brandText}>{resolvedMetadata.organizationName}</span>
           )}
         </a>
+        <span hidden id={`${brandId}-home`}>{homeLabel}</span>
 
         <div className={styles.headerItems}>
           {links.map((item: HeaderNavItem & { href: string }, index: number) => (
