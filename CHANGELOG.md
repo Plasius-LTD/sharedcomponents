@@ -16,7 +16,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
     now include the visible brand and initials alongside translated actions.
 
 - **Fixed**
-  - (placeholder)
+  - Kept keyboard focus inside `ConfirmationDialog` during review, typed
+    confirmation and submission, and restored focus when the dialog closes.
 
 - **Security**
   - (placeholder)

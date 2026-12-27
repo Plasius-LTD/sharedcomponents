@@ -57,6 +57,7 @@ export function ConfirmationDialog({
   const titleId = useId();
   const descriptionId = useId();
   const shouldChallenge = typeof challengeValue === "string" && challengeValue.length > 0;
+  const dialogRef = useRef<HTMLDivElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -74,8 +75,23 @@ export function ConfirmationDialog({
       return;
     }
 
-    cancelButtonRef.current?.focus();
-  }, [open, step]);
+    const opener = document.activeElement;
+    const region = opener?.parentElement?.closest<HTMLElement>("[tabindex]");
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected && !opener.matches(":disabled")) {
+        opener.focus();
+      } else {
+        region?.focus();
+      }
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      const target = busy || submitting ? dialogRef : cancelButtonRef;
+      target.current?.focus();
+    }
+  }, [busy, open, step, submitting]);
 
   useEffect(() => {
     if (!open) {
@@ -83,6 +99,20 @@ export function ConfirmationDialog({
     }
 
     const handleKeydown = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (event.key === "Tab" && dialog) {
+        // As in ReviewSheet, wrap only at the boundaries of the current step.
+        const controls = dialog.querySelectorAll<HTMLElement>("button:enabled, input:enabled");
+        const first = controls[0] ?? dialog;
+        const last = controls[controls.length - 1] ?? dialog;
+        const active = document.activeElement;
+        if (active === (event.shiftKey ? first : last) || active === dialog || !dialog.contains(active)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+        return;
+      }
+
       if (event.key !== "Escape") {
         return;
       }
@@ -146,6 +176,8 @@ export function ConfirmationDialog({
   return (
     <div className={styles.overlay}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={styles.dialog}
         role="alertdialog"
         aria-modal="true"

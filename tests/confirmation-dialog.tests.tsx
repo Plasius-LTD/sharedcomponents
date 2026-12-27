@@ -94,3 +94,112 @@ describe("ConfirmationDialog", () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("ConfirmationDialog keyboard navigation", () => {
+  const props = {
+    open: true,
+    title: "Remove item?",
+    confirmLabel: "Remove",
+    onConfirm: vi.fn(),
+    onCancel: vi.fn(),
+  };
+
+  function tab(from: HTMLElement, to: HTMLElement, shiftKey = false) {
+    from.focus();
+    expect(fireEvent.keyDown(from, { key: "Tab", shiftKey })).toBe(false);
+    expect(document.activeElement).toBe(to);
+  }
+
+  it("wraps in both directions and restores focus on actual close and unmount", () => {
+    const view = (open: boolean) => (
+      <>
+        <button>Open</button>
+        <ConfirmationDialog {...props} open={open} />
+        <button>Outside</button>
+      </>
+    );
+    const { rerender } = render(view(false));
+    const opener = screen.getByText("Open");
+    opener.focus();
+    rerender(view(true));
+    const cancel = screen.getByText("Cancel");
+    const confirm = screen.getByText("Remove");
+    expect(document.activeElement).toBe(cancel);
+    tab(cancel, confirm, true);
+    tab(confirm, cancel);
+    fireEvent.keyDown(cancel, { key: "Escape" });
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(cancel);
+    rerender(view(false));
+    expect(document.activeElement).toBe(opener);
+    const outside = screen.getByText("Outside");
+    outside.focus();
+    rerender(view(true));
+    rerender(<><button>Open</button>{null}<button>Outside</button></>);
+    expect(document.activeElement).toBe(outside);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("wraps around the enabled controls as the challenge changes", () => {
+    render(<ConfirmationDialog {...props} challengeValue="REMOVE" />);
+    const cancel = screen.getByText("Cancel");
+    const next = screen.getByText("Continue");
+    tab(cancel, next, true);
+    tab(next, cancel);
+    fireEvent.click(next);
+    const input = screen.getByRole("textbox");
+    tab(input, cancel, true);
+    tab(cancel, input);
+    fireEvent.change(input, { target: { value: "REMOVE" } });
+    const confirm = screen.getByText("Remove");
+    tab(input, confirm, true);
+    tab(confirm, input);
+  });
+
+  it("keeps focus while busy and restores Cancel when actions return", () => {
+    const onCancel = vi.fn();
+    const view = (busy: boolean) => <ConfirmationDialog {...props} onCancel={onCancel} busy={busy} />;
+    const { rerender } = render(view(false));
+    const dialog = screen.getByRole("alertdialog");
+    rerender(view(true));
+    expect(document.activeElement).toBe(dialog);
+    tab(dialog, dialog);
+    tab(dialog, dialog, true);
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onCancel).not.toHaveBeenCalled();
+    rerender(view(false));
+    expect(document.activeElement).toBe(screen.getByText("Cancel"));
+  });
+
+  it("returns to the invoking region if the opener was removed", () => {
+    const view = (open: boolean, removed = false) => (
+      <section tabIndex={-1}>
+        {!removed && <button>Open</button>}
+        <ConfirmationDialog {...props} open={open} />
+      </section>
+    );
+    const { rerender } = render(view(false));
+    screen.getByText("Open").focus();
+    rerender(view(true));
+    rerender(view(true, true));
+    rerender(view(false));
+    expect(document.activeElement).toBe(screen.getByText("Open").parentElement);
+  });
+});
+
+describe("ConfirmationDialog pending confirmation", () => {
+  it("keeps focus until the host handles a failed submission", async () => {
+    const { promise, reject } = Promise.withResolvers<void>();
+    const onConfirm = vi.fn(() => promise.catch(() => undefined));
+    const onCancel = vi.fn();
+    render(<ConfirmationDialog open title="Remove?" confirmLabel="Remove" onConfirm={onConfirm} onCancel={onCancel} />);
+    fireEvent.click(screen.getByText("Remove"));
+    expect(document.activeElement).toBe(screen.getByRole("alertdialog"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onCancel).not.toHaveBeenCalled();
+    reject(new Error("Rejected"));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText("Cancel")));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
