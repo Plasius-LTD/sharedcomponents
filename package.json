@@ -68,6 +68,14 @@
   "sideEffects": [
     "*.css"
   ],
+  "imports": {
+    "#styles/*.module.css": {
+      "browser": "./dist/components/*.module.css",
+      "module": "./dist/components/*.module.css",
+      "node": "./dist/components/*.module.css.node.cjs",
+      "default": "./dist/components/*.module.css"
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

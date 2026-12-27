@@ -5,12 +5,16 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const require = createRequire(import.meta.url);
-const { copyCssAssets } = require("../scripts/copy-css-assets.cjs") as {
+const { copyCssAssets, buildStyles, routeStyles } = require("../scripts/copy-css-assets.cjs") as {
   copyCssAssets(output: string, root?: string): void;
+  buildStyles(output: string, root: string): Promise<void>;
+  routeStyles(js: string, file: string): string;
 };
 const { main: verifyPackage } = require("../scripts/verify-public-package.cjs") as {
   main(root?: string): void;
 };
+const { writeCjsMetadata } = require("../scripts/write-cjs-package-json.cjs");
+const imports = require("../package.json").imports;
 const roots: string[] = [];
 const stylesheets: string[] = [
   "components/action-menu/ActionMenu.module.css",
@@ -32,7 +36,7 @@ function fixture() {
   roots.push(root);
   for (const dir of stylesheets.flatMap((file) => ["src", "dist", "dist-cjs"].map((dir) => join(dir, file, "..")))) mkdirSync(join(root, dir), { recursive: true });
   for (const file of stylesheets) writeFileSync(join(root, "src", file), css);
-  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "sharedcomponents-tooling-fixture", version: "1.0.0", files: ["dist", "dist-cjs", "frontend"] }));
+  writeFileSync(join(root, "package.json"), JSON.stringify({ name: "sharedcomponents-tooling-fixture", version: "1.0.0", imports, files: ["dist", "dist-cjs", "frontend"] }));
   writeFileSync(join(root, "dist-cjs/package.json"), '{"type":"commonjs"}');
   return root;
 }
@@ -40,6 +44,16 @@ function ready() {
   const root = fixture();
   copyCssAssets("dist", root);
   copyCssAssets("dist-cjs", root);
+  writeCjsMetadata(root);
+  for (const output of ["dist", "dist-cjs"]) {
+    for (const file of stylesheets) {
+      const specifier = file.replace("components/", "#styles/");
+      const js = file.replace(/\.module\.css$/, ".js");
+      writeFileSync(join(root, output, js), output === "dist"
+        ? `import styles from "${specifier}";` : `const styles = require("${specifier}");`);
+      writeFileSync(join(root, output, file + ".node.cjs"), 'module.exports = Object.freeze({"sharedcomponents":"sharedcomponents"});');
+    }
+  }
   return root;
 }
 beforeEach(() => { vi.spyOn(console, "log").mockImplementation(() => {}); vi.spyOn(console, "error").mockImplementation(() => {}); });
@@ -77,6 +91,29 @@ describe("portable CSS copy", () => {
   });
 });
 
+describe("native stylesheet generation", () => {
+  it("rewrites only the dependency and supports incremental output", () => {
+    const file = stylesheets[0];
+    const before = 'const text = "./ActionMenu.module.css";\n';
+    const js = before + 'import styles from "./ActionMenu.module.css";';
+    const expected = before + 'import styles from "#styles/action-menu/ActionMenu.module.css";';
+    expect(routeStyles(js, file)).toBe(expected);
+    expect(routeStyles(expected, file)).toBe(expected);
+    expect(() => routeStyles(before, file)).toThrow("Expected one");
+    expect(() => routeStyles(js + js, file)).toThrow("Expected one");
+  });
+  it("regenerates selector names after a CSS-only change", async () => {
+    const root = ready();
+    const file = stylesheets[0];
+    writeFileSync(join(root, "src", file), ".newName { opacity: 0.5 }");
+    await buildStyles("dist", root);
+    const map = join(root, "dist", file + ".node.cjs");
+    expect(readFileSync(map, "utf8")).toContain('"newName":"newName"');
+    writeFileSync(join(root, "src", file), "body { color: red }");
+    await expect(buildStyles("dist", root)).rejects.toThrow("No local CSS classes");
+  });
+});
+
 describe("public package validation", () => {
   it("accepts both packaged CSS modules with valid CommonJS metadata", () => {
     expect(() => verifyPackage(ready())).not.toThrow();
@@ -85,6 +122,20 @@ describe("public package validation", () => {
     const root = ready();
     rmSync(join(root, output, "components/action-menu/ActionMenu.module.css"));
     expect(() => verifyPackage(root)).toThrow(`${output}/components/action-menu/ActionMenu.module.css`);
+  });
+  it.each(["dist", "dist-cjs"])("rejects a missing %s native selector map", (output) => {
+    const root = ready();
+    const file = "components/action-menu/ActionMenu.module.css.node.cjs";
+    rmSync(join(root, output, file), { force: true });
+    expect(() => verifyPackage(root)).toThrow(file);
+  });
+  it("rejects missing private conditions or an unredirected CJS import", () => {
+    const root = ready();
+    writeFileSync(join(root, "dist-cjs/package.json"), '{"type":"commonjs"}');
+    expect(() => verifyPackage(root)).toThrow("Invalid stylesheet conditions");
+    writeCjsMetadata(root);
+    writeFileSync(join(root, "dist-cjs/components/action-menu/ActionMenu.js"), 'require("./ActionMenu.module.css");');
+    expect(() => verifyPackage(root)).toThrow("Unrouted stylesheet");
   });
   it("rejects CSS omitted by package files and missing packaged CommonJS metadata", () => {
     const root = ready();

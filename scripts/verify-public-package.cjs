@@ -2,7 +2,7 @@
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
-const { cssAssets } = require("./copy-css-assets.cjs");
+const { cssAssets, requiredCssAssets, styleConditions, routeStyles } = require("./copy-css-assets.cjs");
 
 function main(root = process.cwd()) {
   const cacheDir = path.resolve(root, ".npm-cache", "packcheck");
@@ -26,6 +26,25 @@ function main(root = process.cwd()) {
   for (const file of cssAssets(root)) {
     for (const output of ["dist", "dist-cjs"]) {
       ensureTarballIncludes(paths, `${output}/${file.split(path.sep).join("/")}`);
+    }
+  }
+
+  for (const output of ["dist", "dist-cjs"]) {
+    const cjs = output === "dist-cjs";
+    const manifest = path.join(root, cjs ? "dist-cjs/package.json" : "package.json");
+    const conditions = JSON.parse(fs.readFileSync(manifest, "utf8")).imports?.["#styles/*.module.css"];
+    const expected = styleConditions(cjs ? "./components/" : "./dist/components/");
+    // The first matching condition wins, so order is part of the contract.
+    if (JSON.stringify(conditions) !== JSON.stringify(expected)) {
+      throw new Error(`Invalid stylesheet conditions for ${output}`);
+    }
+    for (const file of requiredCssAssets) {
+      const css = `${output}/${file}`;
+      const js = css.replace(/\.module\.css$/, ".js");
+      ensureTarballIncludes(paths, css + ".node.cjs");
+      ensureTarballIncludes(paths, js);
+      const code = fs.readFileSync(path.join(root, js), "utf8");
+      if (routeStyles(code, file) !== code) throw new Error(`Unrouted stylesheet in ${js}`);
     }
   }
 

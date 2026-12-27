@@ -50,5 +50,45 @@ function copyCssAssets(output, root = process.cwd()) {
   }
 }
 
-module.exports = { copyCssAssets, cssAssets };
-if (require.main === module) copyCssAssets(process.argv[2]);
+function styleConditions(prefix) {
+  const css = prefix + "*.module.css";
+  return { browser: css, module: css, node: css + ".node.cjs", default: css };
+}
+
+// Keep the source, browser CSS and declarations intact. Only redirect the
+// compiler's actual stylesheet specifier, including on incremental builds.
+function routeStyles(js, file) {
+  const ts = require("typescript");
+  const original = "./" + path.posix.basename(file);
+  const target = "#styles/" + file.slice("components/".length);
+  const imports = ts.preProcessFile(js, true, true).importedFiles.filter(
+    ({ fileName }) => fileName === original || fileName === target
+  );
+  if (imports.length !== 1) throw new Error(`Expected one stylesheet import for ${file}`);
+  const { pos, fileName } = imports[0];
+  if (js.slice(pos + 1, pos + 1 + fileName.length) !== fileName) {
+    throw new Error(`Unexpected stylesheet specifier for ${file}`);
+  }
+  return js.slice(0, pos + 1) + target + js.slice(pos + 1 + fileName.length);
+}
+
+async function buildStyles(output, root = process.cwd()) {
+  copyCssAssets(output, root);
+  const { preprocessCSS, resolveConfig } = await import("vite");
+  const config = await resolveConfig({ configFile: false }, "build");
+  for (const file of requiredCssAssets) {
+    const css = path.join(root, output, file);
+    const entry = css.replace(/\.module\.css$/, ".js");
+    const js = fs.readFileSync(entry, "utf8");
+    const routed = routeStyles(js, file);
+    const { modules } = await preprocessCSS(fs.readFileSync(css, "utf8"), css, config);
+    const names = Object.keys(modules ?? {}).sort();
+    if (!names.length) throw new Error(`No local CSS classes for ${file}`);
+    const map = Object.fromEntries(names.map(name => [name, name]));
+    fs.writeFileSync(css + ".node.cjs", `module.exports = Object.freeze(${JSON.stringify(map)});\n`);
+    if (js !== routed) fs.writeFileSync(entry, routed);
+  }
+}
+
+module.exports = { copyCssAssets, cssAssets, requiredCssAssets, styleConditions, routeStyles, buildStyles };
+if (require.main === module) buildStyles(process.argv[2]);

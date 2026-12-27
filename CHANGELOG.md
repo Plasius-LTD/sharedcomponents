@@ -15,7 +15,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Allow plain Node ESM and CommonJS consumers to load the root and render markup while keeping browser CSS Modules intact (#105).
 
 - **Security**
   - (placeholder)

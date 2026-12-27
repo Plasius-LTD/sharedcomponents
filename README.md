@@ -61,8 +61,24 @@ for classes, properties, accessibility requirements and migration examples.
 
 ## Module formats
 
-This package publishes dual ESM and CJS artifacts.
-When CJS output is emitted under `dist-cjs/*.js` with `type: module`, `dist-cjs/package.json` is generated with `{ "type": "commonjs" }` to ensure Node `require(...)` compatibility.
+Node 24 can load the package root with either `import` or `require` without a
+CSS loader. Server rendering in plain Node uses local class names for markup
+only. For example, this script prints a status panel without loading a stylesheet.
+
+```js
+const { createElement } = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const { StatusPanel } = require("@plasius/sharedcomponents");
+
+console.log(renderToStaticMarkup(createElement(StatusPanel, { title: "Ready", description: "All checks passed." })));
+```
+
+Browser builds need CSS Modules and package `imports` support. For hydration,
+apply the same CSS Modules transform to the server and client bundles so
+their class names agree. In Vite, set
+`ssr.noExternal: ["@plasius/sharedcomponents"]` to include the package in the
+server build. Plain Node class names can differ from scoped browser names.
+The optional theme remains a separate import. See [ADR 0013](docs/adrs/adr-0013-native-styles.md).
 
 ## Persistent workspaces
 
