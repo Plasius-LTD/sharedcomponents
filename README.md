@@ -283,6 +283,13 @@ to their opener on Escape. The Footer trigger also treats one real pointer
 activation as one close operation instead of an outside dismissal followed by
 an immediate reopen.
 
+The `Header` home link includes its brand text or logo alternative text before
+the translated Home action. Give custom logos meaningful alternative text,
+or use an empty alternative for a decorative image. The `UserProfile` button
+includes visible initials before the translated action (for example, “AL Open
+user menu”). With an avatar image the button uses the action alone. The menu
+itself retains its translated name.
+
 ## Privacy-safe feedback controls
 
 `Footer` accepts explicit links and host-owned actions. Actions render as

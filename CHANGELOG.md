@@ -12,7 +12,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Changed**
-  - (placeholder)
+  - Accessible names on the Header home link and UserProfile menu button
+    now include the visible brand and initials alongside translated actions.
 
 - **Fixed**
   - Kept keyboard focus inside `ConfirmationDialog` during review, typed
