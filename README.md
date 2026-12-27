@@ -33,7 +33,11 @@ If a product needs auth/profile behavior, wire it via callbacks/props from the h
 - `ActionMenu`: controlled touch-first overflow menu with an anchored popover and phone-sheet presentation
 - `ReviewSheet`: controlled modal review surface with responsive side-sheet and phone presentations
 - `UserProfile`: optional generic avatar/menu shell driven by callbacks
-- `ConfirmationDialog`: reusable confirmation dialog with optional typed challenge flow for destructive actions
+- `ConfirmationDialog`: reusable confirmation dialog with optional typed challenge flow for destructive actions.
+  Focus starts on Cancel for each step. Tab and Shift+Tab cycle within the dialog.
+  During submission, focus moves to the dialog and Escape is ignored. Closing
+  restores focus to the opener. If it may be removed, give its containing region
+  `tabIndex={-1}` so the dialog can return focus there.
 - `StatusPanel`: reusable status/alert surface for loading, empty, warning, and retryable error states
 - `CollectionViewport`: native scroll region with continuous append, pull-down refresh and accessible button alternatives
 - `useProgressiveItems`: reveal an already sorted/filtered collection in batches while keeping a selected row mounted

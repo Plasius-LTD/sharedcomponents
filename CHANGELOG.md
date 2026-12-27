@@ -15,7 +15,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
-  - (placeholder)
+  - Kept keyboard focus inside `ConfirmationDialog` during review, typed
+    confirmation and submission, and restored focus when the dialog closes.
 
 - **Security**
   - (placeholder)
