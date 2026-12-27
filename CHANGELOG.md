@@ -12,6 +12,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.5.3] - 2026-12-27
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
   - Accessible names on the Header home link and UserProfile menu button
     now include the visible brand and initials alongside translated actions.
 
@@ -667,7 +681,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/sharedcomponents/compare/v1.5.2...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/sharedcomponents/compare/v1.5.3...HEAD
 
 ## [1.0.0] - 2026-02-11
 
@@ -718,3 +732,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.5.0]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.0
 [1.5.1]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.1
 [1.5.2]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.2
+[1.5.3]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.3
