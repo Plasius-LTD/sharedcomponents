@@ -87,6 +87,9 @@ export function UserProfile({
   const translate = useMemo(() => createSharedComponentTranslationResolver(t), [t]);
   const avatarRef = useRef<HTMLButtonElement | null>(null);
   const menuId = `user-profile-menu-${generatedMenuId}`;
+  const initials = user?.avatarUrl
+    ? null
+    : getInitials(user?.firstName, user?.lastName, translate);
   const menuLabel = translate(
     sharedComponentTranslationKeys.userProfile.openMenu,
   );
@@ -205,7 +208,7 @@ export function UserProfile({
         className={`${styles.userProfileAvatar} ${
           user?.avatarUrl ? styles.hasAvatar : styles.noAvatar
         }`}
-        aria-label={menuLabel}
+        aria-label={initials ? `${initials} ${menuLabel}` : menuLabel}
         aria-haspopup="menu"
         aria-expanded={menuVisible}
         aria-controls={menuId}
@@ -217,9 +220,7 @@ export function UserProfile({
             className={styles.userProfileAvatarImage}
           />
         ) : (
-          <span className={styles.userProfileInitials}>
-            {getInitials(user?.firstName, user?.lastName, translate)}
-          </span>
+          <span className={styles.userProfileInitials}>{initials}</span>
         )}
       </button>
 

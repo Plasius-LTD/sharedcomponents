@@ -31,12 +31,22 @@ describe("Header", () => {
     );
 
     expect(screen.getByText("Brand")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Brand Home" }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: "About" }).getAttribute("href")).toBe(
       "/about"
     );
     expect(screen.getByRole("link", { name: "Docs" }).getAttribute("target")).toBe(
       "_blank"
     );
+  });
+
+  it("keeps translated home navigation available with image-only branding", () => {
+    const { rerender } = render(
+      <Header items={[]} metadata={fakeMetadata} brand={<img alt="Orbit" src="/logo.svg" />} />
+    );
+    expect(screen.getByRole("link", { name: "Orbit Home" })).toBeTruthy();
+    rerender(<Header items={[]} metadata={fakeMetadata} brand={<img alt="" src="/logo.svg" />} />);
+    expect(screen.getByRole("link", { name: "Home" })).toBeTruthy();
   });
 
   it("supports polished metal appearance and active navigation state", () => {
@@ -110,6 +120,7 @@ describe("Header", () => {
       />,
     );
 
+    expect(screen.getByRole("link", { name: "Metadata Org Home" })).toBeTruthy();
     const toggle = screen.getByRole("button", {
       name: "Toggle navigation menu",
     });
@@ -173,6 +184,10 @@ describe("Header", () => {
       />
     );
 
+    fireEvent.click(screen.getByRole("link", { name: "Metadata Org Home" }));
+    expect(analyticsTrackSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ component: "Header", action: "brand_click", label: "Home" })
+    );
     fireEvent.click(screen.getByRole("link", { name: "About" }));
     fireEvent.click(screen.getByRole("button", { name: "Toggle navigation menu" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Docs" }));

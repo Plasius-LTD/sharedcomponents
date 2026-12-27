@@ -79,7 +79,7 @@ describe("package-owned display text", () => {
       screen.getByRole("navigation", { name: "Translated primary navigation" }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Translated home" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Metadata Org Translated home" }).getAttribute("href"),
     ).toBe("/");
     expect(
       screen.getByRole("button", { name: "Translated navigation toggle" }),
@@ -191,7 +191,7 @@ describe("package-owned display text", () => {
     render(<UserProfile onLogin={onLogin} providers={[""]} />);
 
     expect(screen.getByText("XY")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Translated user menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "XY Translated user menu" }));
     fireEvent.click(
       screen.getByRole("menuitem", {
         name: "Translated sign in with Translated provider",
