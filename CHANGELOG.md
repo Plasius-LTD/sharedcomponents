@@ -15,6 +15,20 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.5.4] - 2026-12-29
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
   - Allow plain Node ESM and CommonJS consumers to load the root and render markup while keeping browser CSS Modules intact (#105).
 
 - **Security**
@@ -681,7 +695,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
-[Unreleased]: https://github.com/Plasius-LTD/sharedcomponents/compare/v1.5.3...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/sharedcomponents/compare/v1.5.4...HEAD
 
 ## [1.0.0] - 2026-02-11
 
@@ -733,3 +747,4 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 [1.5.1]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.1
 [1.5.2]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.2
 [1.5.3]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.3
+[1.5.4]: https://github.com/Plasius-LTD/sharedcomponents/releases/tag/v1.5.4
