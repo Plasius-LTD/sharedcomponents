@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 const fs = require("node:fs");
 const path = require("node:path");
+const { styleConditions } = require("./copy-css-assets.cjs");
 
-const distCjsDir = path.resolve(process.cwd(), "dist-cjs");
-const distCjsPackageJsonPath = path.join(distCjsDir, "package.json");
-
-if (!fs.existsSync(distCjsDir)) {
-  console.error("dist-cjs directory does not exist. Run the CJS build first.");
-  process.exit(1);
+function writeCjsMetadata(root = process.cwd()) {
+  const file = path.join(root, "dist-cjs", "package.json");
+  const metadata = {
+    type: "commonjs",
+    imports: { "#styles/*.module.css": styleConditions("./components/") },
+  };
+  fs.writeFileSync(file, JSON.stringify(metadata, null, 2) + "\n");
 }
 
-const distCjsPackageJson = {
-  type: "commonjs",
-};
-
-fs.writeFileSync(distCjsPackageJsonPath, JSON.stringify(distCjsPackageJson, null, 2) + "\n");
-console.log(`Wrote ${path.relative(process.cwd(), distCjsPackageJsonPath)}`);
+module.exports = { writeCjsMetadata };
+if (require.main === module) writeCjsMetadata();

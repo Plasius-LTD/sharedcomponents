@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -35,6 +35,15 @@ function fixture() {
   for (const file of ["write-cjs-package-json.cjs", "copy-css-assets.cjs"]) {
     try { writeFileSync(join(root, "scripts", file), readFileSync(join(repo, "scripts", file))); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+  }
+  for (const tool of ["vite", "typescript"]) {
+    symlinkSync(resolve(repo, "node_modules", tool), join(root, "node_modules", tool), "junction");
+  }
+  for (const file of stylesheets) {
+    const js = file.replace(/\.module\.css$/, ".js");
+    const specifier = "./" + file.split("/").pop();
+    writeFileSync(join(root, "dist", js), `import styles from "${specifier}";`);
+    writeFileSync(join(root, "dist-cjs", js), `const styles = require("${specifier}");`);
   }
   writeFileSync(join(root, "node_modules/.bin/tsc"), "#!/usr/bin/env node\nprocess.exit(Number(process.env.FIXTURE_TSC_EXIT || 0));\n", { mode: 0o755 });
   for (const file of stylesheets) writeFileSync(join(root, "src", file), css);
